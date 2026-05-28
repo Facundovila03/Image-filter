@@ -1,7 +1,8 @@
 (ns imagefilter.core
-  (:gen-class))
+    (:import [javafx.application Application])
+    (:gen-class))
 
 (defn -main
-  "I don't do a whole lot ... yet."
   [& args]
-  (println "Hello, World!"))
+  (Application/launch (Class/forName "imagefilter.ui.App")
+                      (into-array String args)))
