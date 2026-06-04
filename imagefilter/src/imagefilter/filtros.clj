@@ -1,6 +1,8 @@
 (ns imagefilter.filtros)
 
 (def MAX-VALUE 255)
+(def MIN-VALUE 0)
+
 
 (defn desempaquetar [pixel]
   [(bit-and (bit-shift-right pixel 16) 0xFF)   ; r
@@ -20,7 +22,6 @@
 (defn desaturar [pixels]
   (mapv (comp empaquetar desaturar_pixel desempaquetar) pixels ))
 
-
 (defn invertir [pixels]
   (mapv (comp empaquetar
               (fn [[r g b]]
@@ -28,4 +29,18 @@
                  (- MAX-VALUE g)
                  (- MAX-VALUE b)])
               desempaquetar)
+        pixels))
+
+
+(defn range-check[v]
+  (min MAX-VALUE (max MIN-VALUE v)))
+
+(defn brillo
+  [num pixels]
+  (mapv  (comp empaquetar
+               (fn [[r g b]]
+                 [(range-check(+ r num))
+                  (range-check(+ g num))
+                  (range-check(+ b num))])
+               desempaquetar)
         pixels))
