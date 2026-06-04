@@ -1,15 +1,31 @@
 (ns imagefilter.filtros)
 
-(defn desaturar_pixel [pixel]
-  (let [r    (bit-and (bit-shift-right pixel 16) 0xFF)
-        g    (bit-and (bit-shift-right pixel 8)  0xFF)
-        b    (bit-and pixel 0xFF)
-        a    (bit-and (bit-shift-right pixel 24) 0xFF)
-        gris (int (/ (+ r g b) 3))]
-    (bit-or (bit-shift-left a 24)
-            (bit-shift-left gris 16)
-            (bit-shift-left gris 8)
-            gris)))
+(def MAX-VALUE 255)
+
+(defn desempaquetar [pixel]
+  [(bit-and (bit-shift-right pixel 16) 0xFF)   ; r
+   (bit-and (bit-shift-right pixel 8)  0xFF)   ; g
+   (bit-and pixel 0xFF)])                      ; b
+
+(defn empaquetar [[r g b]]
+  (bit-or (bit-shift-left r 16)
+          (bit-shift-left g 8)
+          b))
+
+(defn desaturar_pixel [[r g b]]
+  (let [gris (int (/ (+ r g b)3))]
+    [gris gris gris]))
+
 
 (defn desaturar [pixels]
-  (mapv desaturar_pixel pixels))
+  (mapv (comp empaquetar desaturar_pixel desempaquetar) pixels ))
+
+
+(defn invertir [pixels]
+  (mapv (comp empaquetar
+              (fn [[r g b]]
+                [(- MAX-VALUE r)
+                 (- MAX-VALUE g)
+                 (- MAX-VALUE b)])
+              desempaquetar)
+        pixels))
