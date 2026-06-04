@@ -36,7 +36,7 @@
   (let [gris (int (/ (+ r g b)3))]
     [gris gris gris]))
 
-(defn check-rango[v]
+(defn check-rango [v]
   (min VALOR-MAX (max VALOR-MIN v)))
 
 (defn asegurar-rango
@@ -86,19 +86,18 @@
 
 (defn convolucionar
   [kernel ancho alto pixels]
-
-  (let [img (mapv vec (partition ancho pixels))]
-
+  (let [img (mapv vec (partition ancho (mapv desempaquetar pixels)))]
     (vec
       (for [fil (range alto)
             col (range ancho)]
-        (convolucionar-pixel
-          img
-          kernel
-          fil
-          col
-          ancho
-          alto)))))
+        (empaquetar
+          (convolucionar-pixel
+            img
+            kernel
+            fil
+            col
+            ancho
+            alto))))))
 
 
 ;; FILTROS POR PIXEL
