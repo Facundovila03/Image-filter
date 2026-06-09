@@ -11,6 +11,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritablePixelFormat;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -25,6 +26,9 @@ public class App extends Application {
 
     @FXML
     private ImageView imageView;
+
+    @FXML
+    private HBox pipeline;
 
     @Override
     public void start(Stage stage) throws Exception {

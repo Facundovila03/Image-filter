@@ -37,7 +37,7 @@ public class MenuOpciones extends MenuBar {
         itemAbrir.setOnAction(_ ->abrirArchivo());
         itemGuardarComo.setOnAction(_->guardarComo());
         itemGuardar.setOnAction(_->guardar());
-        itemSalir.setOnAction(_-> Platform.exit());
+        itemSalir.setOnAction(_-> stage.close());
 
         Menu menuArchivo = new Menu("Archivo");
         menuArchivo.getItems().addAll(itemAbrir, itemGuardar, itemGuardarComo, itemSalir);
