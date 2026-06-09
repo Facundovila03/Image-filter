@@ -7,7 +7,9 @@
             :dependencies [[org.clojure/clojure "1.12.2"]
                            [org.openjfx/javafx-base "21"]
                            [org.openjfx/javafx-graphics "21"]
-                           [org.openjfx/javafx-controls "21"]]
+                           [org.openjfx/javafx-controls "21"]
+                           [org.openjfx/javafx-fxml "21"]
+                           [org.openjfx/javafx-swing "21"]]
 
             :main ^:skip-aot imagefilter.core
             :java-source-paths ["src"]
