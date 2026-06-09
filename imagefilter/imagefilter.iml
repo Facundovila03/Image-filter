@@ -26,7 +26,11 @@
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-base:21:mac-aarch64" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-controls:21" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-controls:21:mac-aarch64" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-fxml:21" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-fxml:21:mac-aarch64" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-graphics:21" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-graphics:21:mac-aarch64" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-swing:21" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-swing:21:mac-aarch64" level="project" />
   </component>
 </module>
