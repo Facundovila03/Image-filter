@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Menu?>
-<?import javafx.scene.control.MenuBar?>
-<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Slider?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -15,20 +13,11 @@
    <right>
       <VBox alignment="CENTER" prefHeight="600.0" prefWidth="139.0" BorderPane.alignment="CENTER">
          <children>
-            <MenuBar>
-              <menus>
-                <Menu mnemonicParsing="false" text="Filtros">
-                  <items>
-                        <MenuItem mnemonicParsing="false" text="no se otra opcion" />
-                        <MenuItem mnemonicParsing="false" text="invertir" />
-                    <MenuItem mnemonicParsing="false" text="desaturar" />
-                  </items>
-                </Menu>
-              </menus>
-            </MenuBar>
-            <Button mnemonicParsing="false" prefHeight="31.0" prefWidth="247.0" text="agregar" />
-            <Button mnemonicParsing="false" prefHeight="31.0" prefWidth="249.0" text="reset" />
-            <Button mnemonicParsing="false" prefHeight="31.0" prefWidth="329.0" text="aplicar" />
+            <ComboBox fx:id="comboFiltros" prefWidth="150.0" />
+            <Slider fx:id="sliderBrillo" min="-100.0" />
+            <Button fx:id="btnAgregar" mnemonicParsing="false" prefHeight="31.0" prefWidth="159.0" text="Agregar" />
+            <Button fx:id="btnReset" mnemonicParsing="false" prefHeight="31.0" prefWidth="159.0" text="reset" />
+            <Button fx:id="btnAplicar" mnemonicParsing="false" prefHeight="31.0" prefWidth="159.0" text="Aplicar" />
          </children>
       </VBox>
    </right>
@@ -36,14 +25,10 @@
       <ImageView fx:id="imageView" fitHeight="356.0" fitWidth="474.0" pickOnBounds="true" preserveRatio="true" BorderPane.alignment="CENTER" />
    </center>
    <bottom>
-      <HBox prefHeight="130.0" prefWidth="800.0" BorderPane.alignment="CENTER">
-         <children>
-             <ScrollPane hbarPolicy="AS_NEEDED" prefHeight="130.0" prefWidth="839.0" vbarPolicy="NEVER" fitToHeight="true">
-                 <content>
-                     <HBox fx:id="pipeline" spacing="10" style="-fx-padding: 10;" />
-                 </content>
-             </ScrollPane>
-         </children>
-      </HBox>
+       <ScrollPane vbarPolicy="NEVER" fitToHeight="true" fitToWidth="true" prefHeight="130.0" BorderPane.alignment="CENTER">
+           <content>
+               <HBox fx:id="pipelineView" spacing="10" style="-fx-padding: 10;" />
+           </content>
+       </ScrollPane>
    </bottom>
 </BorderPane>
