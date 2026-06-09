@@ -1,14 +1,16 @@
-(ns imagefilter.pipeline)
-;; require va a necesitar los filtros despues
-;; [{:id :desaturar  :label "Desaturar"  :fn fn-ref}  ...]
+(ns imagefilter.pipeline
+  (:require [imagefilter.filtros :as filtros]))
+
 
 (def AVAILABLE-FILTERS
-  {:desaturar {:label "Desaturar"  :fn filtros/desaturar}
-   :invertir  {:label "Invertir"   :fn filtros/invertir}
+  {:desaturar  {:label "Desaturar"  :fn filtros/desaturar}
+   :invertir   {:label "Invertir"   :fn filtros/invertir}
    :brillo+   {:label "Brillo +"   :fn (partial filtros/brillo  50)}
    :brillo-   {:label "Brillo -"   :fn (partial filtros/brillo -50)}
-   :difuminado {:label "Difuminado" :fn :needs-dimensions}
-   :realce     {:label "Realce"     :fn :needs-dimensions}})
+   :difuminado {:label "Difuminado" :fn filtros/difuminado       :needs-dimensions true}
+   :realce     {:label "Realce"     :fn filtros/realce           :needs-dimensions true}
+   :bordes     {:label "Bordes"     :fn filtros/deteccion-bordes :needs-dimensions true}})
+
 
 (defn make-pipeline [] [])
 
@@ -23,20 +25,16 @@
   (vec (concat (subvec pipeline 0 idx)
                (subvec pipeline (inc idx)))))
 
-(defn clear-pipeline
-  [_pipeline]
-  [])
+(defn clear-pipeline [_pipeline] [])
 
 (defn apply-pipeline
   [pipeline pixels width height]
-  (reduce (fn [px {:keys [id]}]
-            (let [filter-entry (get AVAILABLE-FILTERS id)
-                  filter-fn    (:fn filter-entry)]
-              (if (= filter-fn :needs-dimensions)
-                (case id
-                  :difuminado (filtros/difuminado  width height px)
-                  :realce     (filtros/realce      width height px)
-                  px)
-                (filter-fn px))))
-          pixels
-          pipeline))
+  (reduce
+    (fn [px {:keys [id]}]
+      (let [filter-entry (get AVAILABLE-FILTERS id)
+            filter-fn    (:fn filter-entry)]
+        (if (:needs-dimensions filter-entry)
+          (filter-fn width height px)
+          (filter-fn px))))
+    pixels
+    pipeline))
