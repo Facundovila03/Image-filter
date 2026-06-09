@@ -14,16 +14,19 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.function.Consumer;
 
 public class MenuOpciones extends MenuBar {
     private final Stage stage;
     private ImageView img;
     private FileChooser fileChooser = new FileChooser();
     private File archivoActual = null;
+    private Consumer<Image> onAbrir= null;
 
-    public MenuOpciones(Stage stage, ImageView img){
+    public MenuOpciones(Stage stage, ImageView img, Consumer<Image> onAbrir){
         this.stage = stage;
         this.img = img;
+        this.onAbrir =onAbrir;
         fileChooser.setTitle("Seleccionar imagen");
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Imagenes", "*.png", "*.jpg", "*.jpeg", "*.gif")
@@ -49,6 +52,7 @@ public class MenuOpciones extends MenuBar {
         if (archivo == null) return;
         archivoActual = archivo;
         img.setImage(new Image(archivo.toURI().toString()));
+        onAbrir.accept(img.getImage());
     }
 
     private void guardar(){

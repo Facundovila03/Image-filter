@@ -8,7 +8,10 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritablePixelFormat;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -40,8 +43,7 @@ public class App extends Application {
         imageView.setFitWidth(400);
         imageView.setPreserveRatio(true);
 
-        var opciones = new MenuOpciones(stage,imageView);
-        opciones.setUseSystemMenuBar(true);
+        var opciones = getMenuOpciones(stage, pipeline);
         root.setTop(opciones);
 
         Sidebar sideBar = new Sidebar(pipeline);
@@ -53,6 +55,22 @@ public class App extends Application {
         stage.setTitle("Image Filter");
         stage.setScene(scene);
         stage.show();
+    }
+
+    private MenuOpciones getMenuOpciones(Stage stage, Pipeline pipeline) {
+        var opciones = new MenuOpciones(stage, imageView, imagen -> {
+            PixelReader pr = imagen.getPixelReader();
+            int width = (int) imagen.getWidth();
+            int height = (int) imagen.getHeight();
+            int[] pixeles = new int[width * height];
+            if (pr != null) {
+                pr.getPixels(0, 0, width, height,
+                        WritablePixelFormat.getIntArgbInstance(), pixeles, 0, width);
+            }
+            pipeline.setImagen(pixeles, width, height);
+        });
+        opciones.setUseSystemMenuBar(true);
+        return opciones;
     }
 
     public static void main(String[] args) {
