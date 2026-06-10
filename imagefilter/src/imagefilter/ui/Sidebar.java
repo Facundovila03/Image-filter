@@ -12,7 +12,7 @@ public class Sidebar extends VBox{
 
 //    uso patron observer asi cuando algo se actualiza ( agrego un filtro por ej) se envia a app que gestiona el resto
     public Sidebar(Pipeline pipeline){
-        comboFiltros.getItems().addAll("Desaturar", "Invertir", "Brillo");
+        comboFiltros.getItems().addAll("Desaturar", "Invertir", "Brillo","Realce","Difuminado","Bordes");
         sliderBrillo.setVisible(false);
 
         comboFiltros.setOnAction(e ->
