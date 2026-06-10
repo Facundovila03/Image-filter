@@ -1,0 +1,61 @@
+.root{
+    -fx-background-color: #121a2f;
+}
+
+.pipeline{
+    -fx-background-color: #1D2D44;
+    -fx-padding: 20 10 10 10;
+}
+
+.button{
+    -fx-background-color: #F0EBD8;
+    -fx-border-radius: 4;
+}
+
+.button:hover{
+    -fx-background-color: #a9a692;
+}
+
+.combo-box {
+    -fx-background-color: #F0EBD8;
+    -fx-text-fill: #F0EBD8;
+}
+
+.label {
+    -fx-text-fill: #0D1321;
+}
+
+.sidebar{
+    -fx-spacing: 15;
+    -fx-padding: 15;
+    -fx-alignment: center-left;
+}
+.celda-filtro {
+    -fx-background-color: #748CAB;
+    -fx-background-radius: 15;
+    -fx-padding: 10;
+}
+
+.celda-label {
+    -fx-text-fill: #0D1321;
+    -fx-font-weight: bold;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.btn-borrar {
+    -fx-background-color: #94344d;
+    -fx-text-fill: black;
+
+    -fx-background-radius: 50;
+    -fx-min-width: 25;
+    -fx-min-height: 25;
+    -fx-max-width: 25;
+    -fx-max-height: 25;
+    -fx-translate-x: 20;
+    -fx-translate-y: -15;
+}
+
+.btn-borrar:hover{
+    -fx-background-color: rgba(158, 25, 70, 0.36);
+}

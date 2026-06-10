@@ -11,11 +11,17 @@ public class Sidebar extends VBox{
 
     public Sidebar(Pipeline pipeline){
         comboFiltros.getItems().addAll("Desaturar", "Invertir", "Brillo","Realce","Difuminado","Bordes");
-
+        getStyleClass().add("sidebar");
 
         Button btnAgregar = new Button("Agregar");
         Button btnAplicar = new Button("Aplicar");
         Button btnReset   = new Button("Reset");
+
+//        ? cosas de estilos
+        btnAgregar.setMaxWidth(Double.MAX_VALUE);
+        btnAplicar.setMaxWidth(Double.MAX_VALUE);
+        btnReset.setMaxWidth(Double.MAX_VALUE);
+        comboFiltros.setMaxWidth(Double.MAX_VALUE);
 
         btnAgregar.setOnAction(e -> agregar(pipeline));
 
