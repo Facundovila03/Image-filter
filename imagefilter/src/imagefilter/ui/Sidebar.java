@@ -8,16 +8,10 @@ import java.util.function.Consumer;
 
 public class Sidebar extends VBox{
     private final ComboBox<String> comboFiltros = new ComboBox<String>();
-    private final Slider sliderBrillo = new Slider(-100,100,0);
 
-//    uso patron observer asi cuando algo se actualiza ( agrego un filtro por ej) se envia a app que gestiona el resto
     public Sidebar(Pipeline pipeline){
         comboFiltros.getItems().addAll("Desaturar", "Invertir", "Brillo","Realce","Difuminado","Bordes");
-        sliderBrillo.setVisible(false);
 
-        comboFiltros.setOnAction(e ->
-                sliderBrillo.setVisible("Brillo".equals(comboFiltros.getValue()))
-        );
 
         Button btnAgregar = new Button("Agregar");
         Button btnAplicar = new Button("Aplicar");
@@ -28,7 +22,7 @@ public class Sidebar extends VBox{
         btnAplicar.setOnAction(e -> pipeline.aplicar());
         btnReset.setOnAction(e -> pipeline.reset());
 
-        getChildren().addAll(comboFiltros, sliderBrillo, btnAgregar, btnAplicar, btnReset);
+        getChildren().addAll(comboFiltros, btnAgregar, btnAplicar, btnReset);
     }
 
     private void agregar(Pipeline pipeline){
