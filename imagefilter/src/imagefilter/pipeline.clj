@@ -5,8 +5,7 @@
 (def AVAILABLE-FILTERS
   {:desaturar  {:label "Desaturar"  :fn filtros/desaturar}
    :invertir   {:label "Invertir"   :fn filtros/invertir}
-   :brillo+   {:label "Brillo +"   :fn (partial filtros/brillo  50)}
-   :brillo-   {:label "Brillo -"   :fn (partial filtros/brillo -50)}
+   :brillo     {:label "Brillo"     :fn filtros/brillo           :needs-value true}
    :difuminado {:label "Difuminado" :fn filtros/difuminado       :needs-dimensions true}
    :realce     {:label "Realce"     :fn filtros/realce           :needs-dimensions true}
    :bordes     {:label "Bordes"     :fn filtros/deteccion-bordes :needs-dimensions true}})
@@ -30,11 +29,12 @@
 (defn apply-pipeline
   [pipeline pixels width height]
   (reduce
-    (fn [px {:keys [id]}]
+    (fn [px {:keys [id value]}]
       (let [filter-entry (get AVAILABLE-FILTERS id)
             filter-fn    (:fn filter-entry)]
-        (if (:needs-dimensions filter-entry)
-          (filter-fn width height px)
-          (filter-fn px))))
+        (cond
+          (:needs-dimensions filter-entry) (filter-fn width height px)
+          (:needs-value filter-entry)      (filter-fn value px)
+          :else                            (filter-fn px))))
     pixels
     pipeline))

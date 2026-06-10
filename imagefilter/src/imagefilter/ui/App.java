@@ -8,10 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.image.PixelReader;
-import javafx.scene.image.WritablePixelFormat;
+import javafx.scene.image.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -32,7 +29,13 @@ public class App extends Application {
         pipeline.setOnAgregar(filtro->{
             pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
         });
-
+        pipeline.setOnAplicar(res ->{
+            Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
+            imageView.setImage(imagen);
+        });
+        pipeline.setOnReset(()->{
+            pipelineView.getChildren().clear();
+        });
 
         FXMLLoader loader =
                 new FXMLLoader(getClass().getResource("/imagefilter/ui/menu.fxml"));
@@ -71,6 +74,14 @@ public class App extends Application {
         });
         opciones.setUseSystemMenuBar(true);
         return opciones;
+    }
+
+    private Image convertirAImagen(int[] pixeles, int width, int height) {
+        WritableImage imagen = new WritableImage(width, height);
+        PixelWriter pw = imagen.getPixelWriter();
+        pw.setPixels(0, 0, width, height,
+                WritablePixelFormat.getIntArgbInstance(), pixeles, 0, width);
+        return imagen;
     }
 
     public static void main(String[] args) {

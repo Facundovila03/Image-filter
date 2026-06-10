@@ -26,7 +26,8 @@
    (bit-and pixel 0xFF)])                      ; b
 
 (defn empaquetar [[r g b]]
-  (bit-or (bit-shift-left r 16)
+  (bit-or (bit-shift-left 0xFF 24)
+          (bit-shift-left r 16)
           (bit-shift-left g 8)
           b))
 

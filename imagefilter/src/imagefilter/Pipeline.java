@@ -1,6 +1,8 @@
 package imagefilter;
 
-import clojure.lang.PersistentVector;
+import clojure.java.api.Clojure;
+import clojure.lang.*;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -8,13 +10,15 @@ import java.util.function.Consumer;
 public class Pipeline {
     private List<String> pipeline = null;
     private Consumer<String> onAgregar;
+    private Consumer<int[]> onAplicar;
+    private Runnable onReset;
+
     private int[] pixeles;
     private int width;
     private int height;
 
 
     public Pipeline(){
-        //llamar a crearpipeline en clojure
         pipeline = new ArrayList<>();
     }
 
@@ -28,55 +32,104 @@ public class Pipeline {
         this.onAgregar = onAgregar;
     }
 
+    public void setOnAplicar(Consumer<int[]> onAplicar) { this.onAplicar = onAplicar; }
+
+    public void setOnReset(Runnable onReset) {
+        this.onReset = onReset;
+    }
+
     public void agregar(String filtro){
         pipeline.add(filtro);
-//        me comunico con clojure
         onAgregar.accept(filtro);
-        System.out.println("agregando " + filtro +" al pipeline");
     }
 
     public void agregar(String filtro, int valor){
-        pipeline.add(filtro+": "+valor);
-        onAgregar.accept(filtro);
-        System.out.println("agregando "+ filtro +" al pipeline con valor: "+valor );
+        String nombre = filtro+": "+valor;
+        pipeline.add(nombre);
+        onAgregar.accept(nombre);
     }
 
     public void eliminar(String filtro){
         pipeline.remove(filtro);
-//        me comunico con clojure
-        System.out.println("eliminando " + filtro + " del pipeline");
+    }
+
+    public void eliminar(String filtro, int valor){
+        pipeline.remove(filtro +": "+ valor);
     }
 
     public void reset(){
         pipeline.clear();
-//        me comunico con clojure
-        System.out.println("reseteando el pipeline");
+        onReset.run();
     }
 
     public void aplicar(){
         if (pixeles == null) return;
-        PersistentVector imagenRGB = convertirAListaRGB();
-        // tengo que llamar a clojure con imagen
-        System.out.println("aplicando pipeline");
+        if(pipeline.isEmpty()) return;
+
+        Object pixelesClj = convertirPixeles();
+        Object filtrosClj= convertirFiltros();
+
+        Object resultado =clojureExec(pixelesClj,filtrosClj);
+
+        var pixelesResultado = convertirAInt(resultado);
+
+        this.pixeles = pixelesResultado;
+        if (onAplicar != null) onAplicar.accept(pixelesResultado);
     }
 
-    public List<String> getPipeline(){
-        return pipeline;
-    }
-
-    private PersistentVector convertirAListaRGB() {
-        Object[] filas = new Object[height];
-        for (int y = 0; y < height; y++) {
-            Object[] fila = new Object[width];
-            for (int x = 0; x < width; x++) {
-                int pixel = pixeles[y * width + x];
-                int r = (pixel >> 16) & 0xFF;
-                int g = (pixel >> 8)  & 0xFF;
-                int b =  pixel        & 0xFF;
-                fila[x] = PersistentVector.create(r, g, b);
-            }
-            filas[y] = PersistentVector.create(fila);
+//  Clojure necesita un persistentVector, no un arreglo de java, y ese pV no puede tener ints tiene que tener Objects
+    private PersistentVector convertirPixeles(){
+        Object[] boxed = new Object[pixeles.length];
+        for (int i = 0; i < pixeles.length; i++) {
+            boxed[i] = pixeles[i];
         }
-        return PersistentVector.create(filas);
+        return PersistentVector.create(boxed);
+    }
+
+//  lo mismo q arriba, apply-pipeline espera una lista  demapas [{:id :invertir}] y nosotros tenemos List<String>
+    private PersistentVector convertirFiltros(){
+        Object[] filtros = new Object[pipeline.size()];
+        for (int i = 0; i < pipeline.size(); i++) {
+            var filtroValor = pipeline.get(i).split(":");
+            String nombre = filtroValor[0].trim().toLowerCase(); // Brillo: 5 -> brillo
+            if (nombre.equals("brillo")){
+                int valor = Integer.parseInt(filtroValor[1].trim());
+                filtros[i] =RT.map(
+                        Keyword.intern("id"), Keyword.intern("Brillo"),
+                        Keyword.intern("value"),(long)valor // clojure siempre espera longs
+                );
+            }else{
+                filtros[i]= RT.map(Keyword.intern("id"),Keyword.intern(nombre));
+            }
+        }
+        return PersistentVector.create(filtros);
+    }
+
+    private Object clojureExec(Object pixelsClj,Object filtrosClj){
+        //estas dos lineas cargan el namespace de de clojure, es como "importar clojure"
+        IFn require = Clojure.var("clojure.core","require");
+        require.invoke(Clojure.read("imagefilter.pipeline"));
+
+        // me guardo una referencia a mi funcion apply-pipeline en el archivo pipeline de clj y la invoco
+        IFn applypipeline =Clojure.var("imagefilter.pipeline", "apply-pipeline");
+        return applypipeline.invoke(filtrosClj,pixelsClj,width,height);
+    }
+
+//  converitmos de vuelta a int para guardar en el pipeline
+    private int[] convertirAInt(Object res){
+        PersistentVector persistentRes  = (PersistentVector) res;
+        int[] pixelsRes = new int[persistentRes.size()];
+        for (int i = 0; i < persistentRes.size(); i++) {
+            pixelsRes[i] = ((Long) persistentRes.nth(i)).intValue();
+        }
+        return pixelsRes;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
     }
 }
