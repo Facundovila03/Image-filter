@@ -51,7 +51,6 @@ public class Sidebar extends VBox{
             });
 
             dialog.showAndWait().ifPresent(valor ->{
-                System.out.println(valor);
                 pipeline.agregar("Brillo",valor);
         });
         } else {

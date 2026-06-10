@@ -18,6 +18,13 @@ public class CeldaFiltro extends HBox {
     private void borrar(Pipeline pipeline){
         HBox parent = (HBox) getParent();
         parent.getChildren().remove(this);
-        pipeline.eliminar(this.label.getText());
+        var contenido = label.getText();
+        if (contenido.contains("Brillo")){
+            int valor =Integer.parseInt(contenido.split(":")[1].trim());
+            pipeline.eliminar("Brillo",valor);
+        }
+        pipeline.eliminar(contenido);
     }
+
+
 }
