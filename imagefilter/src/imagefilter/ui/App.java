@@ -12,6 +12,8 @@ import javafx.scene.image.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.application.Platform;
+import javafx.scene.Cursor;
 
 import java.util.Objects;
 
@@ -37,6 +39,7 @@ public class App extends Application {
         pipeline.setOnAgregar(filtro->{
             pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
         });
+
         pipeline.setOnAplicar(res ->{
             Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
             imageView.setImage(imagen);
@@ -44,6 +47,14 @@ public class App extends Application {
         pipeline.setOnReset(()->{
             pipelineView.getChildren().clear();
         });
+        pipeline.setOnInicio(() -> Platform.runLater(() -> {
+            root.setDisable(true);
+            root.setCursor(Cursor.WAIT);
+        }));
+        pipeline.setOnFin(() -> Platform.runLater(() -> {
+            root.setDisable(false);
+            root.setCursor(Cursor.DEFAULT);
+        }));
 
         pipelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         pipelineScroll.setOnScroll(e -> {
