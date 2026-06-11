@@ -95,7 +95,7 @@ public class Pipeline {
             if (nombre.equals("brillo")){
                 int valor = Integer.parseInt(filtroValor[1].trim());
                 filtros[i] =RT.map(
-                        Keyword.intern("id"), Keyword.intern("Brillo"),
+                        Keyword.intern("id"), Keyword.intern("brillo"),
                         Keyword.intern("value"),(long)valor // clojure siempre espera longs
                 );
             }else{

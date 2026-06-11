@@ -13,6 +13,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
+import java.util.Objects;
+
 public class App extends Application {
 
     @FXML
@@ -21,9 +23,15 @@ public class App extends Application {
     private ImageView imageView;
     @FXML
     private HBox pipelineView;
+    @FXML
+    private ScrollPane pipelineScroll;
 
     @Override
     public void start(Stage stage) throws Exception {
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/imagefilter/ui/menu.fxml"));
+        loader.setController(this);
+        BorderPane root = loader.load();
 
         Pipeline pipeline = new Pipeline();
         pipeline.setOnAgregar(filtro->{
@@ -37,12 +45,10 @@ public class App extends Application {
             pipelineView.getChildren().clear();
         });
 
-        FXMLLoader loader =
-                new FXMLLoader(getClass().getResource("/imagefilter/ui/menu.fxml"));
-
-        loader.setController(this);
-
-        BorderPane root = loader.load();
+        pipelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        pipelineScroll.setOnScroll(e -> {
+            pipelineScroll.setHvalue(pipelineScroll.getHvalue() - e.getDeltaY() / 1000);
+        });
         imageView.setFitWidth(400);
         imageView.setPreserveRatio(true);
 
@@ -55,6 +61,7 @@ public class App extends Application {
 
 
         Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/imagefilter/ui/styles.css")).toExternalForm());
         stage.setTitle("Image Filter");
         stage.setScene(scene);
         stage.show();
