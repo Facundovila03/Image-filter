@@ -4,19 +4,22 @@
 (def VALOR-MIN 0)
 
 (def KERNEL-DIFUMINADO
-  [[1 1 1]
-   [1 1 1]
-   [1 1 1]])
+  {:kernel [[1 1 1]
+            [1 1 1]
+            [1 1 1]]
+   :divisor 9})
 
 (def KERNEL-REALCE
-  [[ 0 -1  0]
-   [-1  5 -1]
-   [ 0 -1  0]])
+  {:kernel [[ 0 -1  0]
+            [-1  5 -1]
+            [ 0 -1  0]]
+   :divisor 1})
 
 (def KERNEL-BORDES
-  [[-1 -1 -1]
-   [-1  8 -1]
-   [-1 -1 -1]])
+  {:kernel [[-1 -1 -1]
+            [-1  8 -1]
+            [-1 -1 -1]]
+   :divisor 1})
 
 
 ;; MANEJO DE PIXELS
@@ -47,33 +50,22 @@
            (max 0 (min (- ancho 1) col))]))
 
 (defn convolucionar-pixel
-  [img kernel fil col ancho alto]
+  [img kernel divisor fil col ancho alto]
   (let [k-size (count kernel)
         centro (quot k-size 2)
-        divisor (max 1 (reduce + (flatten kernel)))
-
         [r g b]
         (reduce
           (fn [[r g b] [kr kc]]
-            (let [pixel
-                  (asegurar-rango
-                    img
-                    (+ fil (- kr centro))
-                    (+ col (- kc centro))
-                    ancho
-                    alto)
-
-                  peso
-                  (get-in kernel [kr kc])
-
-                  [pr pg pb]
-                  pixel]
+            (let [pixel   (asegurar-rango img (+ fil (- kr centro)) (+ col (- kc centro)) ancho alto)
+                  peso    (get-in kernel [kr kc])
+                  [pr pg pb] pixel]
 
               [(+ r (* peso pr))
                (+ g (* peso pg))
                (+ b (* peso pb))]))
 
           [0 0 0]
+
           (for [kr (range k-size)
                 kc (range k-size)]
             [kr kc]))]
@@ -83,14 +75,14 @@
      (check-rango (int (/ b divisor)))]))
 
 (defn convolucionar
-  [kernel ancho alto pixels]
+  [{:keys [kernel divisor]} ancho alto pixels]
   (let [img (mapv vec (partition ancho (mapv desempaquetar pixels)))]
     (vec
       (apply concat
              (pmap
                (fn [fil]
                  (map (fn [col]
-                        (empaquetar (convolucionar-pixel img kernel fil col ancho alto)))
+                        (empaquetar (convolucionar-pixel img kernel divisor fil col ancho alto)))
                       (range ancho)))
                (range alto))))))
 
