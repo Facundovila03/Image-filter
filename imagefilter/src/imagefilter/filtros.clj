@@ -34,7 +34,7 @@
 
 ;; FUNCIONES AUXILIARES
 (defn desaturar_pixel [[r g b]]
-  (let [gris (int (/ (+ r g b)3))]
+  (let [gris (int (/ (+ r g b) 3))]
     [gris gris gris]))
 
 (defn check-rango [v]
@@ -48,7 +48,6 @@
 
 (defn convolucionar-pixel
   [img kernel fil col ancho alto]
-
   (let [k-size (count kernel)
         centro (quot k-size 2)
         divisor (max 1 (reduce + (flatten kernel)))
@@ -56,7 +55,6 @@
         [r g b]
         (reduce
           (fn [[r g b] [kr kc]]
-
             (let [pixel
                   (asegurar-rango
                     img
@@ -76,7 +74,6 @@
                (+ b (* peso pb))]))
 
           [0 0 0]
-
           (for [kr (range k-size)
                 kc (range k-size)]
             [kr kc]))]
@@ -89,43 +86,40 @@
   [kernel ancho alto pixels]
   (let [img (mapv vec (partition ancho (mapv desempaquetar pixels)))]
     (vec
-      (for [fil (range alto)
-            col (range ancho)]
-        (empaquetar
-          (convolucionar-pixel
-            img
-            kernel
-            fil
-            col
-            ancho
-            alto))))))
+      (apply concat
+             (pmap
+               (fn [fil]
+                 (map (fn [col]
+                        (empaquetar (convolucionar-pixel img kernel fil col ancho alto)))
+                      (range ancho)))
+               (range alto))))))
 
 
 ;; FILTROS POR PIXEL
 (defn desaturar [pixels]
-  (mapv (comp empaquetar desaturar_pixel desempaquetar) pixels ))
+  (vec (pmap (comp empaquetar desaturar_pixel desempaquetar) pixels)))
 
 (defn invertir [pixels]
-  (mapv (comp empaquetar
-              (fn [[r g b]]
-                [(- VALOR-MAX r)
-                 (- VALOR-MAX g)
-                 (- VALOR-MAX b)])
-              desempaquetar)
-        pixels))
+  (vec (pmap (comp empaquetar
+                   (fn [[r g b]]
+                     [(- VALOR-MAX r)
+                      (- VALOR-MAX g)
+                      (- VALOR-MAX b)])
+                   desempaquetar)
+             pixels)))
 
 (defn brillo
   [num pixels]
-  (mapv  (comp empaquetar
-               (fn [[r g b]]
-                 [(check-rango(+ r num))
-                  (check-rango(+ g num))
-                  (check-rango(+ b num))])
-               desempaquetar)
-        pixels))
+  (vec (pmap (comp empaquetar
+                   (fn [[r g b]]
+                     [(check-rango (+ r num))
+                      (check-rango (+ g num))
+                      (check-rango (+ b num))])
+                   desempaquetar)
+             pixels)))
 
 
-;; FILTROS POR VECINIDAD
+;; FILTROS POR VECINDAD
 (defn difuminado
   [ancho alto pixels]
   (convolucionar KERNEL-DIFUMINADO ancho alto pixels))
