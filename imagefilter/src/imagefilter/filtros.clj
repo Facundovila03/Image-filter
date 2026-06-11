@@ -52,7 +52,7 @@
 (defn convolucionar-pixel
   [img kernel divisor fil col ancho alto]
   (let [k-size (count kernel)
-        centro (quot k-size 2)
+        centro (quot k-size 2)y
         [r g b]
         (reduce
           (fn [[r g b] [kr kc]]
