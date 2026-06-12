@@ -1,19 +1,9 @@
 package imagefilter;
 
-public class Filtro {
-    public final TipoFiltro tipo;
-    public final int valor;
-
+public record Filtro(TipoFiltro tipo, int valor) {
     // para todos
     public Filtro(TipoFiltro tipo) {
-        this.tipo = tipo;
-        this.valor = 0;
-    }
-
-    // para el brillo
-    public Filtro(TipoFiltro tipo, int valor) {
-        this.tipo = tipo;
-        this.valor = valor;
+        this(tipo, 0);
     }
 
     @Override
@@ -24,11 +14,11 @@ public class Filtro {
     public String nombre() {
         return switch (tipo) {
             case DESATURAR -> "Desaturar";
-            case INVERTIR  -> "Invertir";
-            case BRILLO    -> "Brillo";
-            case REALCE    -> "Realce";
+            case INVERTIR -> "Invertir";
+            case BRILLO -> "Brillo";
+            case REALCE -> "Realce";
             case DIFUMINADO -> "Difuminado";
-            case BORDES    -> "Bordes";
+            case BORDES -> "Bordes";
         };
     }
 }

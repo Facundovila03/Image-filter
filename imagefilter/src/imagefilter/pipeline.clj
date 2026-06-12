@@ -11,20 +11,6 @@
    :bordes     {:label "Bordes"     :fn filtros/deteccion-bordes :needs-dimensions true}})
 
 
-(defn make-pipeline [] [])
-
-(defn add-filter
-  [pipeline filter-id]
-  (if-let [entry (get AVAILABLE-FILTERS filter-id)]
-    (conj pipeline {:id filter-id :label (:label entry)})
-    pipeline))
-
-(defn remove-filter
-  [pipeline idx]
-  (vec (concat (subvec pipeline 0 idx)
-               (subvec pipeline (inc idx)))))
-
-(defn clear-pipeline [_pipeline] [])
 
 (defn apply-pipeline
   [pipeline pixels width height]

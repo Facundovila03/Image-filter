@@ -20,8 +20,6 @@ import java.util.Objects;
 public class App extends Application {
 
     @FXML
-    private MenuItem itemAbrir;
-    @FXML
     private ImageView imageView;
     @FXML
     private HBox pipelineView;
@@ -35,26 +33,7 @@ public class App extends Application {
         loader.setController(this);
         BorderPane root = loader.load();
 
-        Pipeline pipeline = new Pipeline();
-        pipeline.setOnAgregar(filtro->{
-            pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
-        });
-
-        pipeline.setOnAplicar(res -> Platform.runLater(() -> {
-            Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
-            imageView.setImage(imagen);
-        }));
-        pipeline.setOnReset(()->{
-            pipelineView.getChildren().clear();
-        });
-        pipeline.setOnInicio(() -> Platform.runLater(() -> {
-            root.setDisable(true);
-            root.setCursor(Cursor.WAIT);
-        }));
-        pipeline.setOnFin(() -> Platform.runLater(() -> {
-            root.setDisable(false);
-            root.setCursor(Cursor.DEFAULT);
-        }));
+        Pipeline pipeline = getPipeline(root);
 
         pipelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         pipelineScroll.setOnScroll(e -> {
@@ -76,6 +55,30 @@ public class App extends Application {
         stage.setTitle("Image Filter");
         stage.setScene(scene);
         stage.show();
+    }
+
+    private Pipeline getPipeline(BorderPane root) {
+        Pipeline pipeline = new Pipeline();
+        pipeline.setOnAgregar(filtro->{
+            pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
+        });
+
+        pipeline.setOnAplicar(res -> Platform.runLater(() -> {
+            Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
+            imageView.setImage(imagen);
+        }));
+        pipeline.setOnReset(()->{
+            pipelineView.getChildren().clear();
+        });
+        pipeline.setOnInicio(() -> Platform.runLater(() -> {
+            root.setDisable(true);
+            root.setCursor(Cursor.WAIT);
+        }));
+        pipeline.setOnFin(() -> Platform.runLater(() -> {
+            root.setDisable(false);
+            root.setCursor(Cursor.DEFAULT);
+        }));
+        return pipeline;
     }
 
     private MenuOpciones getMenuOpciones(Stage stage, Pipeline pipeline) {

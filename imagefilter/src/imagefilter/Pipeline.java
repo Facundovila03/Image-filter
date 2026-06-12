@@ -63,15 +63,20 @@ public class Pipeline {
         if (onInicio != null) onInicio.run();
 
         Thread hilo = new Thread(() -> {
-            Object pixelesClj = convertirPixeles();
-            Object filtrosClj = convertirFiltros();
-            Object resultado  = clojureExec(pixelesClj, filtrosClj);
+            try {
+                Object pixelesClj = convertirPixeles();
+                Object filtrosClj = convertirFiltros();
+                Object resultado  = clojureExec(pixelesClj, filtrosClj);
 
-            int[] pixelesResultado = convertirAInt(resultado);
-            this.pixeles = pixelesResultado;
+                int[] pixelesResultado = convertirAInt(resultado);
+                this.pixeles = pixelesResultado;
 
-            if (onAplicar != null) onAplicar.accept(pixelesResultado);
-            if (onFin != null) onFin.run();
+                if (onAplicar != null) onAplicar.accept(pixelesResultado);
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                if (onFin != null) onFin.run();
+            }
         });
         hilo.setDaemon(true);
         hilo.start();
@@ -87,11 +92,11 @@ public class Pipeline {
         Object[] filtros = new Object[pipeline.size()];
         for (int i = 0; i < pipeline.size(); i++) {
             Filtro f = pipeline.get(i);
-            String id = f.tipo.name().toLowerCase();
-            if (f.tipo == TipoFiltro.BRILLO) {
+            String id = f.tipo().name().toLowerCase();
+            if (f.tipo() == TipoFiltro.BRILLO) {
                 filtros[i] = RT.map(
                         Keyword.intern("id"),    Keyword.intern("brillo"),
-                        Keyword.intern("value"), (long) f.valor
+                        Keyword.intern("value"), (long) f.valor()
                 );
             } else {
                 filtros[i] = RT.map(Keyword.intern("id"), Keyword.intern(id));
