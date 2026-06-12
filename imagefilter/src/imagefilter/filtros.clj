@@ -4,19 +4,22 @@
 (def VALOR-MIN 0)
 
 (def KERNEL-DIFUMINADO
-  [[1 1 1]
-   [1 1 1]
-   [1 1 1]])
+  {:kernel [[1 1 1]
+            [1 1 1]
+            [1 1 1]]
+   :divisor 9})
 
 (def KERNEL-REALCE
-  [[ 0 -1  0]
-   [-1  5 -1]
-   [ 0 -1  0]])
+  {:kernel [[ 0 -1  0]
+            [-1  5 -1]
+            [ 0 -1  0]]
+   :divisor 1})
 
 (def KERNEL-BORDES
-  [[-1 -1 -1]
-   [-1  8 -1]
-   [-1 -1 -1]])
+  {:kernel [[-1 -1 -1]
+            [-1  8 -1]
+            [-1 -1 -1]]
+   :divisor 1})
 
 
 ;; MANEJO DE PIXELS
@@ -34,7 +37,7 @@
 
 ;; FUNCIONES AUXILIARES
 (defn desaturar_pixel [[r g b]]
-  (let [gris (int (/ (+ r g b)3))]
+  (let [gris (int (/ (+ r g b) 3))]
     [gris gris gris]))
 
 (defn check-rango [v]
@@ -47,29 +50,15 @@
            (max 0 (min (- ancho 1) col))]))
 
 (defn convolucionar-pixel
-  [img kernel fil col ancho alto]
-
+  [img kernel divisor fil col ancho alto]
   (let [k-size (count kernel)
         centro (quot k-size 2)
-        divisor (max 1 (reduce + (flatten kernel)))
-
         [r g b]
         (reduce
           (fn [[r g b] [kr kc]]
-
-            (let [pixel
-                  (asegurar-rango
-                    img
-                    (+ fil (- kr centro))
-                    (+ col (- kc centro))
-                    ancho
-                    alto)
-
-                  peso
-                  (get-in kernel [kr kc])
-
-                  [pr pg pb]
-                  pixel]
+            (let [pixel   (asegurar-rango img (+ fil (- kr centro)) (+ col (- kc centro)) ancho alto)
+                  peso    (get-in kernel [kr kc])
+                  [pr pg pb] pixel]
 
               [(+ r (* peso pr))
                (+ g (* peso pg))
@@ -86,46 +75,43 @@
      (check-rango (int (/ b divisor)))]))
 
 (defn convolucionar
-  [kernel ancho alto pixels]
+  [{:keys [kernel divisor]} ancho alto pixels]
   (let [img (mapv vec (partition ancho (mapv desempaquetar pixels)))]
     (vec
-      (for [fil (range alto)
-            col (range ancho)]
-        (empaquetar
-          (convolucionar-pixel
-            img
-            kernel
-            fil
-            col
-            ancho
-            alto))))))
+      (apply concat
+             (pmap
+               (fn [fil]
+                 (map (fn [col]
+                        (empaquetar (convolucionar-pixel img kernel divisor fil col ancho alto)))
+                      (range ancho)))
+               (range alto))))))
 
 
 ;; FILTROS POR PIXEL
 (defn desaturar [pixels]
-  (mapv (comp empaquetar desaturar_pixel desempaquetar) pixels ))
+  (vec (pmap (comp empaquetar desaturar_pixel desempaquetar) pixels)))
 
 (defn invertir [pixels]
-  (mapv (comp empaquetar
-              (fn [[r g b]]
-                [(- VALOR-MAX r)
-                 (- VALOR-MAX g)
-                 (- VALOR-MAX b)])
-              desempaquetar)
-        pixels))
+  (vec (pmap (comp empaquetar
+                   (fn [[r g b]]
+                     [(- VALOR-MAX r)
+                      (- VALOR-MAX g)
+                      (- VALOR-MAX b)])
+                   desempaquetar)
+             pixels)))
 
 (defn brillo
   [num pixels]
-  (mapv  (comp empaquetar
-               (fn [[r g b]]
-                 [(check-rango(+ r num))
-                  (check-rango(+ g num))
-                  (check-rango(+ b num))])
-               desempaquetar)
-        pixels))
+  (vec (pmap (comp empaquetar
+                   (fn [[r g b]]
+                     [(check-rango (+ r num))
+                      (check-rango (+ g num))
+                      (check-rango (+ b num))])
+                   desempaquetar)
+             pixels)))
 
 
-;; FILTROS POR VECINIDAD
+;; FILTROS POR VECINDAD
 (defn difuminado
   [ancho alto pixels]
   (convolucionar KERNEL-DIFUMINADO ancho alto pixels))
