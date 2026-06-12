@@ -12,15 +12,15 @@ public class Pipeline {
     private Consumer<String> onAgregar;
     private Consumer<int[]> onAplicar;
     private Runnable onReset;
+    private Runnable onInicio;
+    private Runnable onFin;
 
     private int[] pixeles;
     private int width;
     private int height;
 
 
-    public Pipeline(){
-        pipeline = new ArrayList<>();
-    }
+    public Pipeline(){ pipeline = new ArrayList<>(); }
 
     public void setImagen(int[] pixeles, int width, int height) {
         this.pixeles = pixeles;
@@ -28,15 +28,15 @@ public class Pipeline {
         this.height = height;
     }
 
-    public void setOnAgregar(Consumer<String> onAgregar){
-        this.onAgregar = onAgregar;
-    }
+    public void setOnAgregar(Consumer<String> onAgregar){ this.onAgregar = onAgregar; }
 
     public void setOnAplicar(Consumer<int[]> onAplicar) { this.onAplicar = onAplicar; }
 
-    public void setOnReset(Runnable onReset) {
-        this.onReset = onReset;
-    }
+    public void setOnReset(Runnable onReset) { this.onReset = onReset; }
+
+    public void setOnInicio(Runnable onInicio) { this.onInicio = onInicio; }
+
+    public void setOnFin(Runnable onFin) { this.onFin = onFin; }
 
     public void agregar(String filtro){
         pipeline.add(filtro);
@@ -64,17 +64,24 @@ public class Pipeline {
 
     public void aplicar(){
         if (pixeles == null) return;
-        if(pipeline.isEmpty()) return;
+        if (pipeline.isEmpty()) return;
 
-        Object pixelesClj = convertirPixeles();
-        Object filtrosClj= convertirFiltros();
+        if (onInicio != null) onInicio.run();
 
-        Object resultado =clojureExec(pixelesClj,filtrosClj);
+        Thread hilo = new Thread(() -> {
+            Object pixelesClj = convertirPixeles();
+            Object filtrosClj = convertirFiltros();
+            Object resultado = clojureExec(pixelesClj, filtrosClj);
 
-        var pixelesResultado = convertirAInt(resultado);
+            int[] pixelesResultado = convertirAInt(resultado);
+            this.pixeles = pixelesResultado;
 
-        this.pixeles = pixelesResultado;
-        if (onAplicar != null) onAplicar.accept(pixelesResultado);
+            if (onAplicar != null) onAplicar.accept(pixelesResultado);
+            if (onFin != null) onFin.run();
+        });
+
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
 //  Clojure necesita un persistentVector, no un arreglo de java, y ese pV no puede tener ints tiene que tener Objects
@@ -125,11 +132,7 @@ public class Pipeline {
         return pixelsRes;
     }
 
-    public int getWidth() {
-        return width;
-    }
+    public int getWidth() { return width; }
 
-    public int getHeight() {
-        return height;
-    }
+    public int getHeight() { return height; }
 }
