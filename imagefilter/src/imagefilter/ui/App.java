@@ -78,11 +78,15 @@ public class App extends Application {
             root.setDisable(false);
             root.setCursor(Cursor.DEFAULT);
         }));
+        pipeline.setOnResetImagen(pix -> Platform.runLater(() -> {
+            Image imagen = convertirAImagen(pix, pipeline.getWidth(), pipeline.getHeight());
+            imageView.setImage(imagen);
+        }));
         return pipeline;
     }
 
     private MenuOpciones getMenuOpciones(Stage stage, Pipeline pipeline) {
-        var opciones = new MenuOpciones(stage, imageView, imagen -> {
+        var opciones = new MenuOpciones(stage, imageView,pipeline, imagen -> {
             PixelReader pr = imagen.getPixelReader();
             int width = (int) imagen.getWidth();
             int height = (int) imagen.getHeight();

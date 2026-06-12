@@ -1,5 +1,6 @@
 package imagefilter.ui;
 
+import imagefilter.Pipeline;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.control.Menu;
@@ -22,11 +23,13 @@ public class MenuOpciones extends MenuBar {
     private FileChooser fileChooser = new FileChooser();
     private File archivoActual = null;
     private Consumer<Image> onAbrir= null;
+    private final Pipeline pipeline;
 
-    public MenuOpciones(Stage stage, ImageView img, Consumer<Image> onAbrir){
+    public MenuOpciones(Stage stage, ImageView img, Pipeline pipeline, Consumer<Image> onAbrir){
         this.stage = stage;
         this.img = img;
         this.onAbrir =onAbrir;
+        this.pipeline=pipeline;
         fileChooser.setTitle("Seleccionar imagen");
         fileChooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Imagenes", "*.png", "*.jpg", "*.jpeg", "*.gif")
@@ -79,6 +82,7 @@ public class MenuOpciones extends MenuBar {
         BufferedImage buffer = SwingFXUtils.fromFXImage(imagen, null);
         try {
             ImageIO.write(buffer, "png", archivo);
+            pipeline.confirmarGuardado();
         } catch (IOException e) {
             e.printStackTrace();
         }

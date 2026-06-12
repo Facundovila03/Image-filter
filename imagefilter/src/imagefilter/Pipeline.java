@@ -14,13 +14,16 @@ public class Pipeline {
     private Runnable onReset;
     private Runnable onInicio;
     private Runnable onFin;
+    private Consumer<int[]> onResetImagen;
 
+    private int[] pixelesOriginal;
     private int[] pixeles;
     private int width;
     private int height;
 
     public void setImagen(int[] pixeles, int width, int height) {
         this.pixeles = pixeles;
+        this.pixelesOriginal = pixeles.clone();
         this.width = width;
         this.height = height;
     }
@@ -53,7 +56,13 @@ public class Pipeline {
 
     public void reset() {
         pipeline.clear();
+        if (pixelesOriginal != null) {
+            this.pixeles = pixelesOriginal.clone();
+        }
         if (onReset != null) onReset.run();
+        if (onResetImagen != null && pixelesOriginal != null) {
+            onResetImagen.accept(pixelesOriginal.clone());
+        }
     }
 
     public void aplicar() {
@@ -121,4 +130,12 @@ public class Pipeline {
 
     public int getWidth()  { return width; }
     public int getHeight() { return height; }
+
+    public void setOnResetImagen(Consumer<int[]> onResetImagen) { this.onResetImagen = onResetImagen; }
+
+    public void confirmarGuardado() {
+        if (pixeles != null) {
+            this.pixelesOriginal = pixeles.clone();
+        }
+    }
 }
