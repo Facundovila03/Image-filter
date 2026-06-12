@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class Pipeline {
-    private List<String> pipeline = null;
+    private List<Filtro> pipeline = new ArrayList<>();
     private Consumer<String> onAgregar;
     private Consumer<int[]> onAplicar;
     private Runnable onReset;
@@ -19,50 +19,44 @@ public class Pipeline {
     private int width;
     private int height;
 
-
-    public Pipeline(){ pipeline = new ArrayList<>(); }
-
     public void setImagen(int[] pixeles, int width, int height) {
         this.pixeles = pixeles;
         this.width = width;
         this.height = height;
     }
 
-    public void setOnAgregar(Consumer<String> onAgregar){ this.onAgregar = onAgregar; }
+    public void setOnAgregar(Consumer<String> onAgregar) { this.onAgregar = onAgregar; }
 
-    public void setOnAplicar(Consumer<int[]> onAplicar) { this.onAplicar = onAplicar; }
+    public void setOnAplicar(Consumer<int[]> onAplicar)  { this.onAplicar = onAplicar; }
 
-    public void setOnReset(Runnable onReset) { this.onReset = onReset; }
+    public void setOnReset(Runnable onReset)             { this.onReset = onReset; }
 
-    public void setOnInicio(Runnable onInicio) { this.onInicio = onInicio; }
+    public void setOnInicio(Runnable onInicio)           { this.onInicio = onInicio; }
 
-    public void setOnFin(Runnable onFin) { this.onFin = onFin; }
+    public void setOnFin(Runnable onFin)                 { this.onFin = onFin; }
 
-    public void agregar(String filtro){
+    public void agregar(TipoFiltro tipo) {
+        Filtro filtro = new Filtro(tipo);
         pipeline.add(filtro);
-        onAgregar.accept(filtro);
+        if (onAgregar != null) onAgregar.accept(filtro.toString());
     }
 
-    public void agregar(String filtro, int valor){
-        String nombre = filtro+": "+valor;
-        pipeline.add(nombre);
-        onAgregar.accept(nombre);
+    public void agregar(TipoFiltro tipo, int valor) {
+        Filtro filtro = new Filtro(tipo, valor);
+        pipeline.add(filtro);
+        if (onAgregar != null) onAgregar.accept(filtro.toString());
     }
 
-    public void eliminar(String filtro){
-        pipeline.remove(filtro);
+    public void eliminar(String nombre) {
+        pipeline.removeIf(f -> f.toString().equals(nombre));
     }
 
-    public void eliminar(String filtro, int valor){
-        pipeline.remove(filtro +": "+ valor);
-    }
-
-    public void reset(){
+    public void reset() {
         pipeline.clear();
-        onReset.run();
+        if (onReset != null) onReset.run();
     }
 
-    public void aplicar(){
+    public void aplicar() {
         if (pixeles == null) return;
         if (pipeline.isEmpty()) return;
 
@@ -71,7 +65,7 @@ public class Pipeline {
         Thread hilo = new Thread(() -> {
             Object pixelesClj = convertirPixeles();
             Object filtrosClj = convertirFiltros();
-            Object resultado = clojureExec(pixelesClj, filtrosClj);
+            Object resultado  = clojureExec(pixelesClj, filtrosClj);
 
             int[] pixelesResultado = convertirAInt(resultado);
             this.pixeles = pixelesResultado;
@@ -79,60 +73,47 @@ public class Pipeline {
             if (onAplicar != null) onAplicar.accept(pixelesResultado);
             if (onFin != null) onFin.run();
         });
-
         hilo.setDaemon(true);
         hilo.start();
     }
 
-//  Clojure necesita un persistentVector, no un arreglo de java, y ese pV no puede tener ints tiene que tener Objects
-    private PersistentVector convertirPixeles(){
+    private PersistentVector convertirPixeles() {
         Object[] boxed = new Object[pixeles.length];
-        for (int i = 0; i < pixeles.length; i++) {
-            boxed[i] = pixeles[i];
-        }
+        for (int i = 0; i < pixeles.length; i++) boxed[i] = pixeles[i];
         return PersistentVector.create(boxed);
     }
 
-//  lo mismo q arriba, apply-pipeline espera una lista  demapas [{:id :invertir}] y nosotros tenemos List<String>
-    private PersistentVector convertirFiltros(){
+    private PersistentVector convertirFiltros() {
         Object[] filtros = new Object[pipeline.size()];
         for (int i = 0; i < pipeline.size(); i++) {
-            var filtroValor = pipeline.get(i).split(":");
-            String nombre = filtroValor[0].trim().toLowerCase(); // Brillo: 5 -> brillo
-            if (nombre.equals("brillo")){
-                int valor = Integer.parseInt(filtroValor[1].trim());
-                filtros[i] =RT.map(
-                        Keyword.intern("id"), Keyword.intern("brillo"),
-                        Keyword.intern("value"),(long)valor // clojure siempre espera longs
+            Filtro f = pipeline.get(i);
+            String id = f.tipo.name().toLowerCase();
+            if (f.tipo == TipoFiltro.BRILLO) {
+                filtros[i] = RT.map(
+                        Keyword.intern("id"),    Keyword.intern("brillo"),
+                        Keyword.intern("value"), (long) f.valor
                 );
-            }else{
-                filtros[i]= RT.map(Keyword.intern("id"),Keyword.intern(nombre));
+            } else {
+                filtros[i] = RT.map(Keyword.intern("id"), Keyword.intern(id));
             }
         }
         return PersistentVector.create(filtros);
     }
 
-    private Object clojureExec(Object pixelsClj,Object filtrosClj){
-        //estas dos lineas cargan el namespace de de clojure, es como "importar clojure"
-        IFn require = Clojure.var("clojure.core","require");
+    private Object clojureExec(Object pixelsClj, Object filtrosClj) {
+        IFn require = Clojure.var("clojure.core", "require");
         require.invoke(Clojure.read("imagefilter.pipeline"));
-
-        // me guardo una referencia a mi funcion apply-pipeline en el archivo pipeline de clj y la invoco
-        IFn applypipeline =Clojure.var("imagefilter.pipeline", "apply-pipeline");
-        return applypipeline.invoke(filtrosClj,pixelsClj,width,height);
+        IFn applyPipeline = Clojure.var("imagefilter.pipeline", "apply-pipeline");
+        return applyPipeline.invoke(filtrosClj, pixelsClj, width, height);
     }
 
-//  converitmos de vuelta a int para guardar en el pipeline
-    private int[] convertirAInt(Object res){
-        PersistentVector persistentRes  = (PersistentVector) res;
-        int[] pixelsRes = new int[persistentRes.size()];
-        for (int i = 0; i < persistentRes.size(); i++) {
-            pixelsRes[i] = ((Long) persistentRes.nth(i)).intValue();
-        }
-        return pixelsRes;
+    private int[] convertirAInt(Object res) {
+        PersistentVector pv = (PersistentVector) res;
+        int[] result = new int[pv.size()];
+        for (int i = 0; i < pv.size(); i++) result[i] = ((Long) pv.nth(i)).intValue();
+        return result;
     }
 
-    public int getWidth() { return width; }
-
+    public int getWidth()  { return width; }
     public int getHeight() { return height; }
 }
