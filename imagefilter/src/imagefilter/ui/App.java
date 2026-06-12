@@ -40,10 +40,10 @@ public class App extends Application {
             pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
         });
 
-        pipeline.setOnAplicar(res ->{
+        pipeline.setOnAplicar(res -> Platform.runLater(() -> {
             Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
             imageView.setImage(imagen);
-        });
+        }));
         pipeline.setOnReset(()->{
             pipelineView.getChildren().clear();
         });
