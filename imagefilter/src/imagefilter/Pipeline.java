@@ -3,7 +3,7 @@ package imagefilter;
 import clojure.java.api.Clojure;
 import clojure.lang.*;
 
-        import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
