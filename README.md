@@ -56,3 +56,4 @@ Si se quiere correr directamente desde la terminal:
 
 ## Videos:
 - Facundo Vila: https://youtu.be/2MbeLV_9uwo
+- Maria Carolina Pizzul: https: https://youtu.be/7RrbxPLf0U0
