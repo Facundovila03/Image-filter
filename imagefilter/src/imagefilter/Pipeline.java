@@ -49,9 +49,14 @@ public class Pipeline {
         pipeline.add(filtro);
         if (onAgregar != null) onAgregar.accept(filtro.toString());
     }
-
+    
     public void eliminar(String nombre) {
-        pipeline.removeIf(f -> f.toString().equals(nombre));
+        for (int i = 0; i < pipeline.size(); i++) {
+            if (pipeline.get(i).toString().equals(nombre)) {
+                pipeline.remove(i);
+                return;
+            }
+        }
     }
 
     public void reset() {
