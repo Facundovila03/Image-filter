@@ -6,7 +6,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.*;
 import javafx.scene.layout.BorderPane;
@@ -36,9 +35,7 @@ public class App extends Application {
         Pipeline pipeline = getPipeline(root);
 
         pipelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        pipelineScroll.setOnScroll(e -> {
-            pipelineScroll.setHvalue(pipelineScroll.getHvalue() - e.getDeltaY() / 1000);
-        });
+        pipelineScroll.setOnScroll(e -> pipelineScroll.setHvalue(pipelineScroll.getHvalue() - e.getDeltaY() / 1000));
         imageView.setFitWidth(400);
         imageView.setPreserveRatio(true);
 
@@ -59,17 +56,13 @@ public class App extends Application {
 
     private Pipeline getPipeline(BorderPane root) {
         Pipeline pipeline = new Pipeline();
-        pipeline.setOnAgregar(filtro->{
-            pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline));
-        });
+        pipeline.setOnAgregar(filtro-> pipelineView.getChildren().add(new CeldaFiltro(filtro,pipeline)));
 
         pipeline.setOnAplicar(res -> Platform.runLater(() -> {
             Image imagen = convertirAImagen(res, pipeline.getWidth(), pipeline.getHeight());
             imageView.setImage(imagen);
         }));
-        pipeline.setOnReset(()->{
-            pipelineView.getChildren().clear();
-        });
+        pipeline.setOnReset(()-> pipelineView.getChildren().clear());
         pipeline.setOnInicio(() -> Platform.runLater(() -> {
             root.setDisable(true);
             root.setCursor(Cursor.WAIT);

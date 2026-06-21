@@ -1,8 +1,8 @@
 package imagefilter.ui;
 
 import imagefilter.Pipeline;
-import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -19,10 +19,10 @@ import java.util.function.Consumer;
 
 public class MenuOpciones extends MenuBar {
     private final Stage stage;
-    private ImageView img;
-    private FileChooser fileChooser = new FileChooser();
+    private final ImageView img;
+    private final FileChooser fileChooser = new FileChooser();
     private File archivoActual = null;
-    private Consumer<Image> onAbrir= null;
+    private Consumer<Image> onAbrir = null;
     private final Pipeline pipeline;
 
     public MenuOpciones(Stage stage, ImageView img, Pipeline pipeline, Consumer<Image> onAbrir){
@@ -77,15 +77,23 @@ public class MenuOpciones extends MenuBar {
 
     private void guardarImagen(File archivo){
         Image imagen = img.getImage();
-        if (img==null) return;
+        if (imagen == null) return;
 
         BufferedImage buffer = SwingFXUtils.fromFXImage(imagen, null);
         try {
             ImageIO.write(buffer, "png", archivo);
             pipeline.confirmarGuardado();
         } catch (IOException e) {
-            e.printStackTrace();
+            mostrarError(e);
         }
+    }
+
+    private void mostrarError(Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error al guardar");
+        alert.setHeaderText("No se pudo guardar la imagen");
+        alert.setContentText(e.getMessage());
+        alert.showAndWait();
     }
 
 }

@@ -88,10 +88,10 @@
 
 
 ;; FILTROS POR PIXEL
-(defn desaturar [pixels]
+(defn desaturar [_value _ancho _alto pixels]
   (vec (pmap (comp empaquetar desaturar_pixel desempaquetar) pixels)))
 
-(defn invertir [pixels]
+(defn invertir [_value _ancho _alto pixels]
   (vec (pmap (comp empaquetar
                    (fn [[r g b]]
                      [(- VALOR-MAX r)
@@ -101,7 +101,7 @@
              pixels)))
 
 (defn brillo
-  [num pixels]
+  [num _ancho _alto pixels]
   (vec (pmap (comp empaquetar
                    (fn [[r g b]]
                      [(check-rango (+ r num))
@@ -113,13 +113,13 @@
 
 ;; FILTROS POR VECINDAD
 (defn difuminado
-  [ancho alto pixels]
+  [_value ancho alto pixels]
   (convolucionar KERNEL-DIFUMINADO ancho alto pixels))
 
 (defn realce
-  [ancho alto pixels]
+  [_value ancho alto pixels]
   (convolucionar KERNEL-REALCE ancho alto pixels))
 
 (defn deteccion-bordes
-  [ancho alto pixels]
+  [_value ancho alto pixels]
   (convolucionar KERNEL-BORDES ancho alto pixels))

@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class Pipeline {
-    private List<Filtro> pipeline = new ArrayList<>();
-    private Consumer<String> onAgregar;
+    private final List<Filtro> pipeline = new ArrayList<>();
+    private Consumer<Filtro> onAgregar;
     private Consumer<int[]> onAplicar;
     private Runnable onReset;
     private Runnable onInicio;
@@ -28,7 +28,7 @@ public class Pipeline {
         this.height = height;
     }
 
-    public void setOnAgregar(Consumer<String> onAgregar) { this.onAgregar = onAgregar; }
+    public void setOnAgregar(Consumer<Filtro> onAgregar) { this.onAgregar = onAgregar; }
 
     public void setOnAplicar(Consumer<int[]> onAplicar)  { this.onAplicar = onAplicar; }
 
@@ -41,18 +41,18 @@ public class Pipeline {
     public void agregar(TipoFiltro tipo) {
         Filtro filtro = new Filtro(tipo);
         pipeline.add(filtro);
-        if (onAgregar != null) onAgregar.accept(filtro.toString());
+        if (onAgregar != null) onAgregar.accept(filtro);
     }
 
     public void agregar(TipoFiltro tipo, int valor) {
         Filtro filtro = new Filtro(tipo, valor);
         pipeline.add(filtro);
-        if (onAgregar != null) onAgregar.accept(filtro.toString());
+        if (onAgregar != null) onAgregar.accept(filtro);
     }
-    
-    public void eliminar(String nombre) {
+
+    public void eliminar(Filtro filtro) {
         for (int i = 0; i < pipeline.size(); i++) {
-            if (pipeline.get(i).toString().equals(nombre)) {
+            if (pipeline.get(i) == filtro) {
                 pipeline.remove(i);
                 return;
             }
@@ -107,14 +107,10 @@ public class Pipeline {
         for (int i = 0; i < pipeline.size(); i++) {
             Filtro f = pipeline.get(i);
             String id = f.tipo().name().toLowerCase();
-            if (f.tipo() == TipoFiltro.BRILLO) {
-                filtros[i] = RT.map(
-                        Keyword.intern("id"),    Keyword.intern("brillo"),
-                        Keyword.intern("value"), (long) f.valor()
-                );
-            } else {
-                filtros[i] = RT.map(Keyword.intern("id"), Keyword.intern(id));
-            }
+            filtros[i] = RT.map(
+                    Keyword.intern("id"),    Keyword.intern(id),
+                    Keyword.intern("value"), (long) f.valor()
+            );
         }
         return PersistentVector.create(filtros);
     }
