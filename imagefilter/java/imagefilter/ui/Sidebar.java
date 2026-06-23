@@ -21,9 +21,9 @@ public class Sidebar extends VBox {
         btnReset.setMaxWidth(Double.MAX_VALUE);
         comboFiltros.setMaxWidth(Double.MAX_VALUE);
 
-        btnAgregar.setOnAction(e -> agregar(pipeline));
-        btnAplicar.setOnAction(e -> pipeline.aplicar());
-        btnReset.setOnAction(e -> pipeline.reset());
+        btnAgregar.setOnAction(_ -> agregar(pipeline));
+        btnAplicar.setOnAction(_ -> pipeline.aplicar());
+        btnReset.setOnAction(_ -> pipeline.reset());
 
         getChildren().addAll(comboFiltros, btnAgregar, btnAplicar, btnReset);
     }
@@ -32,9 +32,9 @@ public class Sidebar extends VBox {
         TipoFiltro tipo = comboFiltros.getValue();
         if (tipo == null) return;
 
-        if (tipo == TipoFiltro.BRILLO) {
+        if (tipo.needsValue()) {
             Dialog<Integer> dialog = new Dialog<>();
-            dialog.setTitle("Brillo");
+            dialog.setTitle(tipo.nombre());
 
             Slider slider = new Slider(-100, 100, 0);
             slider.setShowTickLabels(true);

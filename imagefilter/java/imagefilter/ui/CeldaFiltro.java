@@ -1,5 +1,6 @@
 package imagefilter.ui;
 
+import imagefilter.Filtro;
 import imagefilter.Pipeline;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -8,13 +9,15 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 
 public class CeldaFiltro extends StackPane {
-    private final Label label;
+    private final Filtro filtro;
 
-    public CeldaFiltro(String nombre, Pipeline pipeline) {
-        label = new Label(nombre);
+    public CeldaFiltro(Filtro filtro, Pipeline pipeline) {
+        this.filtro = filtro;
+
+        Label label = new Label(filtro.toString());
         Button borrar = new Button("X");
 
-        borrar.setOnAction(e -> borrar(pipeline));
+        borrar.setOnAction(_ -> borrar(pipeline));
 
         label.getStyleClass().add("celda-label");
         borrar.getStyleClass().add("btn-borrar");
@@ -36,6 +39,6 @@ public class CeldaFiltro extends StackPane {
     private void borrar(Pipeline pipeline) {
         HBox parent = (HBox) getParent();
         parent.getChildren().remove(this);
-        pipeline.eliminar(label.getText());
+        pipeline.eliminar(filtro);
     }
 }
