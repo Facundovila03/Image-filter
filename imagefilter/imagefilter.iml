@@ -13,6 +13,7 @@
       <sourceFolder url="file://$MODULE_DIR$/resources" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/test" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/java" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
     </content>
     <orderEntry type="inheritedJdk" />
@@ -23,10 +24,14 @@
     <orderEntry type="library" name="Leiningen: org.clojure/spec.alpha:0.5.238" level="project" />
     <orderEntry type="library" name="Leiningen: org.nrepl/incomplete:0.1.0" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-base:21" level="project" />
-    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-base:21:mac-aarch64" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-base:21:win" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-controls:21" level="project" />
-    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-controls:21:mac-aarch64" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-controls:21:win" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-fxml:21" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-fxml:21:win" level="project" />
     <orderEntry type="library" name="Leiningen: org.openjfx/javafx-graphics:21" level="project" />
-    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-graphics:21:mac-aarch64" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-graphics:21:win" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-swing:21" level="project" />
+    <orderEntry type="library" name="Leiningen: org.openjfx/javafx-swing:21:win" level="project" />
   </component>
 </module>
